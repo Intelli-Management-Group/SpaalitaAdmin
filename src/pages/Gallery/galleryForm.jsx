@@ -97,8 +97,10 @@ const GalleryForm = () => {
                 formData.append('image', images[0]);
                 response = await updateGallery(id, formData, token);
             } else {
+                // "[]" is required: without it PHP keeps only one file when it
+                // parses the upload itself (as on the live server).
                 images.forEach((file) => {
-                    formData.append('images', file);
+                    formData.append('images[]', file);
                 });
                 response = await createGallery(formData, token);
             }

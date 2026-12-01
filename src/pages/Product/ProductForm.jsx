@@ -98,8 +98,9 @@ const ProductForm = () => {
 
         // Send existing images (filenames) so backend keeps them
         formData.existingImages.forEach(img => form.append("existingImages[]", img));
-        // Send new files
-        formData.newImages.forEach(file => form.append("productImages", file));
+        // Send new files. The "[]" suffix is required: without it PHP keeps
+        // only one file when it parses the upload itself (as on the live server).
+        formData.newImages.forEach(file => form.append("productImages[]", file));
 
         const resp = isEdit
           ? await updateProduct(id, token, form)
