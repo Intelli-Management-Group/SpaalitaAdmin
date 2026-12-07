@@ -23,6 +23,7 @@ const initialForm = {
   qty: '',
   description: '',
   short_description: '',
+  availableOptions: '',
   slug: '',
   regular_price: '',
   sale_price: '',
@@ -81,6 +82,10 @@ const ProductForm = () => {
         form.append("price", Number(formData.price));
         form.append("qty", Number(formData.qty));
         form.append("description", formData.description);
+        form.append(
+          "availableOptions",
+          JSON.stringify(formData.availableOptions.split('\n').map(option => option.trim()).filter(Boolean))
+        );
         form.append("category", "Product");
         form.append("slug", formData.slug);
         form.append("regular_price", formData.regular_price);
@@ -149,6 +154,7 @@ const ProductForm = () => {
             qty: String(resp.data.qty ?? ''),
             description: resp.data.description || '',
             short_description: resp.data.short_description || '',
+            availableOptions: Array.isArray(resp.data.availableOptions) ? resp.data.availableOptions.join('\n') : '',
             slug: resp.data.slug || '',
             regular_price: resp.data.regular_price || '',
             sale_price: resp.data.sale_price || '',
@@ -620,6 +626,22 @@ const ProductForm = () => {
                     value={form.short_description}
                     onChange={handleChange}
                   />
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group form-group-full">
+                  <label className="form-label" htmlFor="availableOptions">Available Options</label>
+                  <textarea
+                    id="availableOptions"
+                    name="availableOptions"
+                    className="form-input"
+                    rows={4}
+                    placeholder="Enter one option per line"
+                    value={form.availableOptions}
+                    onChange={handleChange}
+                  />
+                  <p className="form-help-text">Add one selectable option per line.</p>
                 </div>
               </div>
 
