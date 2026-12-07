@@ -37,6 +37,8 @@ import Coupon from './pages/Coupon/Coupon';
 import CouponForm from './pages/Coupon/CouponForm';
 import Category from './pages/Category/Category';
 import CategoryForm from './pages/Category/CategoryForm';
+import SeoPages from './pages/SEO/SeoPages';
+import SeoForm from './pages/SEO/SeoForm';
 
 function App() {
   return (
@@ -66,6 +68,22 @@ function App() {
               element={
                 <ProtectedRoute>
                   <CategoryForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/seo"
+              element={
+                <ProtectedRoute>
+                  <SeoPages />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/seo/edit/:id"
+              element={
+                <ProtectedRoute>
+                  <SeoForm />
                 </ProtectedRoute>
               }
             />

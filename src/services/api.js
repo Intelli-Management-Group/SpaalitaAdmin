@@ -2,7 +2,15 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 
 // Laravel API root. Override with VITE_API_BASE_URL in .env (see .env.example).
-export const API_BASE_URL = ('https://backend.spaalita.intellimanagement.com/api/').replace(/\/+$/, '');
+// const productionApiUrl = 'https://backend.spaalita.intellimanagement.com/api/';
+const productionApiUrl = 'http://127.0.0.1:8000/api/';
+
+const configuredApiUrl = import.meta.env.DEV
+  ? import.meta.env.VITE_API_BASE_URL
+  : undefined;
+export const API_BASE_URL = (configuredApiUrl?.trim() || (import.meta.env.DEV
+  ? 'http://127.0.0.1:8000/api/'
+  : productionApiUrl)).replace(/\/+$/, '');
 
 // Server root that serves uploaded files ("/uploads/...").
 export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, '');
