@@ -2,8 +2,8 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 
 // Laravel API root. Override with VITE_API_BASE_URL in .env (see .env.example).
-// const productionApiUrl = 'https://backend.spaalita.intellimanagement.com/api/';
-const productionApiUrl = 'http://127.0.0.1:8000/api/';
+const productionApiUrl = 'https://backend.spaalita.intellimanagement.com/api/';
+// const productionApiUrl = 'http://127.0.0.1:8000/api/';
 
 const configuredApiUrl = import.meta.env.DEV
   ? import.meta.env.VITE_API_BASE_URL
