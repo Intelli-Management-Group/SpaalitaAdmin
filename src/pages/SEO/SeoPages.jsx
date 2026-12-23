@@ -89,7 +89,10 @@ const SeoPages = () => {
           title="Delete SEO page"
           message={`Are you sure you want to delete SEO settings for ${confirmDialog.itemName}?`}
           onConfirm={confirmDelete}
-          onCancel={() => setConfirmDialog({ isOpen: false, itemId: null, itemName: '' })}
+          onClose={() => setConfirmDialog({ isOpen: false, itemId: null, itemName: '' })}
+          confirmText="Delete"
+          cancelText="Cancel"
+          type="danger"
         />
       </div>
     </DashboardLayout>
