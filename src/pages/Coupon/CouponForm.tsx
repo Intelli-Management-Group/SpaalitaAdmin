@@ -196,7 +196,7 @@ const CouponForm = () => {
                     )}
                     {success && <div className="success-banner">{success}</div>}
 
-                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
 
                         {/* Coupon Code + Discount Type */}
                         <div className="form-row">
@@ -209,7 +209,6 @@ const CouponForm = () => {
                                     placeholder="Enter coupon code"
                                     value={form.couponCode}
                                     onChange={handleChange}
-                                    required
                                 />
                             </div>
 
@@ -220,7 +219,6 @@ const CouponForm = () => {
                                     className="form-input"
                                     value={form.discountType}
                                     onChange={handleChange}
-                                    required
                                 >
                                     <option value="">Select</option>
                                     <option value="percentage">Percentage</option>
@@ -240,7 +238,6 @@ const CouponForm = () => {
                                     placeholder="Enter amount"
                                     value={form.couponAmount}
                                     onChange={handleChange}
-                                    required
                                 />
                             </div>
 
@@ -252,7 +249,6 @@ const CouponForm = () => {
                                     className="form-input"
                                     value={form.couponExpiryDate}
                                     onChange={handleChange}
-                                    required
                                 />
                             </div>
                         </div>

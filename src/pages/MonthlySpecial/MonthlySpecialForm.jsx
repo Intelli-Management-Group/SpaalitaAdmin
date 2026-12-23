@@ -6,6 +6,7 @@ import { createMonthlySpecial, getMonthlySpecilById, updateMonthlySpecial } from
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { reportMissing } from '../../utils/fieldErrors';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import Button from '../../components/Button/Button';
 import PageTitle from '../../components/PageTitle/PageTitle';
@@ -82,13 +83,13 @@ const MonthlySpecialForm = () => {
         setError('');
         setSuccess('');
         setLoading(true);
-        if (!selectedMonth) {
-            setError('Please select a month.');
-            setLoading(false);
-            return;
-        }
-        if (!image) {
-            setError('Please select an image.');
+        const missing = [];
+        if (!selectedMonth) missing.push({ name: 'month', label: 'Month' });
+        if (!image) missing.push({ name: 'image', label: 'Image' });
+        const msg = reportMissing(missing);
+        if (msg) {
+            setError(msg);
+            toast.error(msg);
             setLoading(false);
             return;
         }
@@ -138,11 +139,11 @@ const MonthlySpecialForm = () => {
                     {error && <div className="error-banner">{error}</div>}
                     {success && <div className="success-banner">{success}</div>}
 
-                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
                         <div className="form-row">
                             <div className="form-group form-group-full">
                                 <label className="form-label form-label-required">Month</label>
-                                <select value={selectedMonth} onChange={handleMonthChange} required className="form-input">
+                                <select name="month" value={selectedMonth} onChange={handleMonthChange} className="form-input">
                                     <option value="">Select Month</option>
                                     {monthOptions.map(m => (
                                         <option key={m} value={m}>{m}</option>
@@ -156,6 +157,7 @@ const MonthlySpecialForm = () => {
                                 <input
                                     type="file"
                                     id="image"
+                                    name="image"
                                     accept="image/*"
                                     onChange={handleImageChange}
                                     className="form-input file-input"

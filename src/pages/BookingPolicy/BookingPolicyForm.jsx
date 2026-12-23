@@ -9,6 +9,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import '../GiftCard/EditGiftCard.css';
 import { toast } from 'react-toastify';
+import { reportMissing } from '../../utils/fieldErrors';
 import { getBookingPolicyById, createBookingPolicy, updateBookingPolicy } from '../../services/bookingPolicyService';
 const initialForm = {
   title: '',
@@ -72,8 +73,14 @@ const BookingPolicyForm = ({ policies, setPolicies }) => {
     setError('');
     setSuccess('');
     setLoading(true);
-    if (!form.title || !form.description) {
-      setError('Please fill all required fields');
+    const stripped = (form.description || '').replace(/<[^>]*>/g, '').trim();
+    const missing = [];
+    if (!String(form.title || '').trim()) missing.push({ name: 'title', label: 'Title' });
+    if (!stripped) missing.push({ name: 'description', label: 'Description', editor: true });
+    const msg = reportMissing(missing);
+    if (msg) {
+      setError(msg);
+      toast.error(msg);
       setLoading(false);
       return;
     }
@@ -135,7 +142,7 @@ const BookingPolicyForm = ({ policies, setPolicies }) => {
           {error && <div className="error-banner">{error}</div>}
           {success && <div className="success-banner">{success}</div>}
 
-          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
             <div className="form-row">
               <div className="form-group form-group-full">
                 <label htmlFor="title" className="form-label form-label-required">Title</label>
@@ -147,7 +154,6 @@ const BookingPolicyForm = ({ policies, setPolicies }) => {
                   placeholder="Enter booking policy title"
                   value={form.title}
                   onChange={handleChange}
-                  required
                 />
               </div>
             </div>

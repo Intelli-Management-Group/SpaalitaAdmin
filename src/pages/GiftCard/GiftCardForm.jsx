@@ -138,43 +138,43 @@ const GiftCardForm = () => {
 
   // Fetch product details if editing
   useEffect(() => {
-  if (isEdit && id && categories.length > 0) { // ✅ IMPORTANT
-    const fetchProduct = async () => {
-      const resp = await getGiftCardById(id);
+    if (isEdit && id && categories.length > 0) { // ✅ IMPORTANT
+      const fetchProduct = async () => {
+        const resp = await getGiftCardById(id);
 
-      if (resp?.success) {
-        const cats = resp.data.categories || [];
+        if (resp?.success) {
+          const cats = resp.data.categories || [];
 
-        const catIds = cats.map(c => String(c._id)); // ✅ ensure string
+          const catIds = cats.map(c => String(c._id)); // ✅ ensure string
 
-        setSelectedCategories(catIds);
+          setSelectedCategories(catIds);
 
-        setForm(f => ({
-          ...f,
-          name: resp.data.productName || '',
-          sku: resp.data.sku || '',
-          price: String(resp.data.price ?? ''),
-          qty: String(resp.data.qty ?? ''),
-          description: resp.data.description || '',
-          short_description: resp.data.short_description || '',
-          slug: resp.data.slug || '',
-          regular_price: resp.data.regular_price || '',
-          sale_price: resp.data.sale_price || '',
-          tax_status: resp.data.tax_status || 'none',
-          shipping_required: resp.data.shipping_required ?? true,
-          shipping_taxable: resp.data.shipping_taxable ?? false,
-          stock_status: resp.data.stock_status || 'instock',
-          categories: catIds,
-          related_ids: resp.data.related_ids || [],
-          existingImages: resp.data.productImages || [],
-          imagePreviews: resp.data.productImages || [],
-        }));
-      }
-    };
+          setForm(f => ({
+            ...f,
+            name: resp.data.productName || '',
+            sku: resp.data.sku || '',
+            price: String(resp.data.price ?? ''),
+            qty: String(resp.data.qty ?? ''),
+            description: resp.data.description || '',
+            short_description: resp.data.short_description || '',
+            slug: resp.data.slug || '',
+            regular_price: resp.data.regular_price || '',
+            sale_price: resp.data.sale_price || '',
+            tax_status: resp.data.tax_status || 'none',
+            shipping_required: resp.data.shipping_required ?? true,
+            shipping_taxable: resp.data.shipping_taxable ?? false,
+            stock_status: resp.data.stock_status || 'instock',
+            categories: catIds,
+            related_ids: resp.data.related_ids || [],
+            existingImages: resp.data.productImages || [],
+            imagePreviews: resp.data.productImages || [],
+          }));
+        }
+      };
 
-    fetchProduct();
-  }
-}, [id, isEdit, categories]); // ✅ ADD categories here
+      fetchProduct();
+    }
+  }, [id, isEdit, categories]); // ✅ ADD categories here
 
   useEffect(() => {
     const fetchCategory = async () => {
@@ -187,7 +187,7 @@ const GiftCardForm = () => {
   }, [])
 
 
-  
+
 
   const categoryOptions = categories.map(parent => {
     // Parent option
@@ -338,8 +338,11 @@ const GiftCardForm = () => {
               : 'Edit GiftCards details and save changes.'}
             button={false}
           />
+          {error && error !== '' && (
+            <div className="error-banner">{typeof error === 'string' ? error : error.message}</div>
+          )}
           {success && <div className="success-banner">{success}</div>}
-          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
             <div className="single-product-form">
 
               <div className="form-row">
@@ -352,7 +355,6 @@ const GiftCardForm = () => {
                     placeholder="Enter giftCard name"
                     value={form.name}
                     onChange={handleChange}
-                    required
                   />
                 </div>
                 <div className="form-group">
@@ -380,7 +382,6 @@ const GiftCardForm = () => {
                     min="0"
                     value={form.price}
                     onChange={handleChange}
-                    required
                   />
                   {error && error.field === 'price' && (
                     <div className="input-error">{error.message}</div>
@@ -395,7 +396,6 @@ const GiftCardForm = () => {
                     placeholder="Stock Keeping Unit"
                     value={form.sku}
                     onChange={handleChange}
-                    required
                   />
                   {error && error.field === 'sku' && (
                     <div className="input-error">{error.message}</div>
@@ -423,7 +423,7 @@ const GiftCardForm = () => {
 
                       setSelectedCategories(updated);
                     }}
-                   
+
                     isOptionDisabled={(option, selected) => {
                       if (!selected || selected.length === 0) return false;
 
@@ -491,7 +491,6 @@ const GiftCardForm = () => {
                     min="0"
                     value={form.qty}
                     onChange={handleChange} // global handler
-                    required
                   />
                 </div>
                 <div className="form-group">

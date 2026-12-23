@@ -156,7 +156,9 @@ const CategoryForm = () => {
                             ? 'Edit category details'
                             : 'Create a new category'}
                     />
-
+                    {error && error !== '' && (
+                        <div className="error-banner">{typeof error === 'string' ? error : error.message}</div>
+                    )}
                     {success && <div className="success-banner">{success}</div>}
 
                     <form onSubmit={handleSubmit} className="edit-form" noValidate>
@@ -265,16 +267,15 @@ const CategoryForm = () => {
                             <label className="form-label form-label-required">Description</label>
 
                             <div style={errStyle('description')}>
-                            <ReactQuill
-                                theme="snow"
-                                value={form.description || ''}
-                                onChange={(val) =>
-                                    {
+                                <ReactQuill
+                                    theme="snow"
+                                    value={form.description || ''}
+                                    onChange={(val) => {
                                         setForm(prev => ({ ...prev, description: val }));
                                         if (val && val !== '<p><br></p>') setFieldErrors(fe => fe.filter(n => n !== 'description'));
                                     }
-                                }
-                            />
+                                    }
+                                />
                             </div>
                         </div>
 

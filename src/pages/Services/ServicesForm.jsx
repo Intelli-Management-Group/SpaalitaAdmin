@@ -172,7 +172,7 @@ const ServicesForm = () => {
                     )}
                     {success && <div className="success-banner">{success}</div>}
 
-                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
                         <div className="form-row">
                             <div className="form-group">
                                 <label htmlFor="name" className="form-label form-label-required">Service Name</label>
@@ -182,7 +182,6 @@ const ServicesForm = () => {
                                     className="form-input"
                                     value={form.name}
                                     onChange={handleChange}
-                                    required
                                 >
                                     <option value="">Select a service</option>
                                     <option value="facials">Facials</option>

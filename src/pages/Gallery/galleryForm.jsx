@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import PageTitle from '../../components/PageTitle/PageTitle';
 import { createGallery, updateGallery } from '../../services/galleryServices';
 import { mediaUrl } from '../../utils/mediaUrl';
+import { reportMissing } from '../../utils/fieldErrors';
 
 const GalleryForm = () => {
     const navigate = useNavigate();
@@ -35,6 +36,7 @@ const GalleryForm = () => {
 
     const handleImageChange = (e) => {
         const files = Array.from(e.target.files);
+        setError('');
         const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
         const maxSize = 5 * 1024 * 1024; // 5MB
 
@@ -75,7 +77,10 @@ const GalleryForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (images.length === 0) {
-            toast.error(isEdit ? 'Please select a new image.' : 'Please select at least one image to upload.');
+            reportMissing([{ name: 'image', label: 'Image' }]);
+            const msg = isEdit ? 'Please select a new image.' : 'Please select at least one image to upload.';
+            setError(msg);
+            toast.error(msg);
             return;
         }
 
@@ -136,15 +141,18 @@ const GalleryForm = () => {
                         subTitle={isEdit ? 'Edit gallery image and save changes.' : 'Fill in the details to add a new gallery image.'}
                         button={false}
                     />
-                    {error && <div className="error-banner">{error}</div>}
+                    {error && error !== '' && (
+                        <div className="error-banner">{typeof error === 'string' ? error : error.message}</div>
+                    )}
                     {success && <div className="success-banner">{success}</div>}
 
-                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+                    <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
                         <div className="form-row">
                             <div className="form-group form-group-full">
                                 <label className="form-label form-label-required">Image</label>
                                 <input
                                     type="file"
+                                    name="image"
                                     accept="image/jpeg,image/png,image/gif"
                                     multiple={!isEdit}
                                     onChange={handleImageChange}

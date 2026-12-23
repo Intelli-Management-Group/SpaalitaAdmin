@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { reportMissing } from '../../utils/fieldErrors';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import PageTitle from '../../components/PageTitle/PageTitle';
 import Button from '../../components/Button/Button';
@@ -87,6 +88,13 @@ const SeoForm = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    const requiredSeo = [['slug', 'Page slug'], ['path', 'Page path'], ['canonicalUrl', 'Canonical URL'], ['title', 'Meta title'], ['description', 'Meta description'], ['h1', 'H1 heading']];
+    const msg = reportMissing(requiredSeo.filter(([k]) => !String(form[k] ?? '').trim()).map(([name, label]) => ({ name, label })));
+    if (msg) {
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
     setLoading(true);
     try {
       const payload = {
@@ -119,7 +127,7 @@ const SeoForm = () => {
             button={false}
           />
           {error && <div className="error-banner">{error}</div>}
-          <form onSubmit={handleSubmit} className="edit-form">
+          <form onSubmit={handleSubmit} className="edit-form" noValidate>
             {[
               ['slug', 'Page slug', 'text'],
               ['path', 'Page path', 'text'],
@@ -142,7 +150,6 @@ const SeoForm = () => {
                     value={form[name]}
                     onChange={setField}
                     className="form-input"
-                    required={['slug', 'path', 'canonicalUrl', 'title', 'description', 'h1'].includes(name)}
                   />
                 </div>
               </div>

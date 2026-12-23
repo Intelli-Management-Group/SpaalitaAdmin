@@ -388,8 +388,11 @@ const ProductForm = () => {
               : 'Edit product details and save changes.'}
             button={false}
           />
+          {error && error !== '' && (
+            <div className="error-banner">{typeof error === 'string' ? error : error.message}</div>
+          )}
           {success && <div className="success-banner">{success}</div>}
-          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off">
+          <form onSubmit={handleSubmit} className="edit-form" autoComplete="off" noValidate>
             <div className="single-product-form">
 
               <div className="form-row">
@@ -402,7 +405,6 @@ const ProductForm = () => {
                     placeholder="Enter product name"
                     value={form.name}
                     onChange={handleChange}
-                    required
                   />
                 </div>
                 <div className="form-group">
@@ -430,7 +432,6 @@ const ProductForm = () => {
                     min="0"
                     value={form.price}
                     onChange={handleChange}
-                    required
                   />
                   {error && error.field === 'price' && (
                     <div className="input-error">{error.message}</div>
@@ -445,7 +446,6 @@ const ProductForm = () => {
                     placeholder="Stock Keeping Unit"
                     value={form.sku}
                     onChange={handleChange}
-                    required
                   />
                   {error && error.field === 'sku' && (
                     <div className="input-error">{error.message}</div>
@@ -473,7 +473,7 @@ const ProductForm = () => {
 
                       setSelectedCategories(updated);
                     }}
-                   
+
                     isOptionDisabled={(option, selected) => {
                       if (!selected || selected.length === 0) return false;
 
@@ -541,7 +541,6 @@ const ProductForm = () => {
                     min="0"
                     value={form.qty}
                     onChange={handleChange} // global handler
-                    required
                   />
                 </div>
                 <div className="form-group">

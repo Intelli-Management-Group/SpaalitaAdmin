@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
+import { markFieldError, markEditorError } from '../utils/fieldErrors';
 
 /**
  * useForm - A reusable form hook for CRUD forms with image and description support.
@@ -85,6 +86,7 @@ export default function useForm({
   const validate = () => {
     const missingKeys = fields.filter(field => !form[field]);
     setFieldErrors(missingKeys);
+    missingKeys.forEach(k => (k === descriptionField ? markEditorError() : markFieldError(k)));
     const missing = missingKeys
       .map(field => field.charAt(0).toUpperCase() + field.slice(1));
     if (missing.length) {

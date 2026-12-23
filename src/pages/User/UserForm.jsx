@@ -6,6 +6,7 @@ import UserService from '../../services/userService';
 import { getErrorMessage } from '../../services/api';
 import { mediaUrl } from '../../utils/mediaUrl';
 import { toast } from 'react-toastify';
+import { markFieldError } from '../../utils/fieldErrors';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
@@ -99,9 +100,22 @@ const UserForm = () => {
         setSuccess('');
         setLoading(true);
 
-        // Basic validation
-        if (!username.trim() || !firstName.trim() || !lastName.trim() || !email.trim() || (!isEdit && !password.trim())) {
-            setError('Username, first name, last name, email, and password are required.');
+        // Required fields: list every empty one and put a red border on it
+        const requiredValues = {
+            username, firstName, lastName, email, phone, country, city, address, postalCode, role, status,
+            ...(isEdit ? {} : { password, confirmPassword }),
+        };
+        const labels = {
+            username: 'Username', firstName: 'First Name', lastName: 'Last Name', email: 'Email', phone: 'Phone',
+            password: 'Password', confirmPassword: 'Confirm Password', country: 'Country', city: 'City',
+            address: 'Address', postalCode: 'Postal Code', role: 'Role', status: 'Status',
+        };
+        const missing = Object.keys(requiredValues).filter(k => !String(requiredValues[k] ?? '').trim());
+        if (missing.length) {
+            missing.forEach(markFieldError);
+            const msg = `Please fill the required field${missing.length > 1 ? 's' : ''}: ${missing.map(k => labels[k]).join(', ')}`;
+            setError(msg);
+            toast.error(msg);
             setLoading(false);
             return;
         }
@@ -174,13 +188,12 @@ const UserForm = () => {
                 <PageTitle
                     title={isEdit ? 'Edit User' : 'Add User'}
                 />
-                <form className="edit-form" onSubmit={handleSubmit}>
-                    {(error || success) && (
-                        <div style={{ marginBottom: 16 }}>
-                            {error && <div className="form-error">{error}</div>}
-                            {success && <div className="form-success">{success}</div>}
-                        </div>
+                <form className="edit-form" onSubmit={handleSubmit} noValidate>
+                    {error && error !== '' && (
+                        <div className="error-banner">{typeof error === 'string' ? error : error.message}</div>
                     )}
+                    {success && <div className="success-banner">{success}</div>}
+
                     <div className="form-row">
                         <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                             <label className="form-label">Profile Picture</label>
@@ -203,27 +216,27 @@ const UserForm = () => {
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">Username</label>
-                            <input type="text" className="form-input" value={username} onChange={e => setUsername(e.target.value)} required disabled={isEdit} />
+                            <input name="username" type="text" className="form-input" value={username} onChange={e => setUsername(e.target.value)} disabled={isEdit} />
                         </div>
                     </div>
                     <div className="form-row">
                         <div className="form-group">
                             <label className="form-label form-label-required">First Name</label>
-                            <input type="text" className="form-input" value={firstName} onChange={e => setFirstName(e.target.value)} required />
+                            <input name="firstName" type="text" className="form-input" value={firstName} onChange={e => setFirstName(e.target.value)} />
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">Last Name</label>
-                            <input type="text" className="form-input" value={lastName} onChange={e => setLastName(e.target.value)} required />
+                            <input name="lastName" type="text" className="form-input" value={lastName} onChange={e => setLastName(e.target.value)} />
                         </div>
                     </div>
                     <div className="form-row">
                         <div className="form-group">
                             <label className="form-label form-label-required">Email</label>
-                            <input type="email" className="form-input" value={email} onChange={e => setEmail(e.target.value)} required disabled={isEdit} />
+                            <input name="email" type="email" className="form-input" value={email} onChange={e => setEmail(e.target.value)} disabled={isEdit} />
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">Phone</label>
-                            <input type="text" className="form-input" value={phone} onChange={e => setPhone(e.target.value)} required />
+                            <input name="phone" type="text" className="form-input" value={phone} onChange={e => setPhone(e.target.value)} />
                         </div>
                     </div>
                     {!isEdit && (
@@ -231,12 +244,12 @@ const UserForm = () => {
                             <div className="form-group">
                                 <label className="form-label form-label-required">Password{isEdit ? ' (leave blank to keep unchanged)' : ''}</label>
                                 <div style={{ position: 'relative' }}>
-                                    <input
+                                    <input name="password"
                                         type={showPassword ? 'text' : 'password'}
                                         className="form-input"
                                         value={password}
                                         onChange={e => setPassword(e.target.value)}
-                                        required={!isEdit}
+
                                         autoComplete="new-password"
                                         style={{ paddingRight: 36 }}
                                     />
@@ -261,12 +274,12 @@ const UserForm = () => {
                             <div className="form-group">
                                 <label className="form-label form-label-required">Confirm Password</label>
                                 <div style={{ position: 'relative' }}>
-                                    <input
+                                    <input name="confirmPassword"
                                         type={showConfirmPassword ? 'text' : 'password'}
                                         className="form-input"
                                         value={confirmPassword}
                                         onChange={e => setConfirmPassword(e.target.value)}
-                                        required={!isEdit}
+
                                         autoComplete="new-password"
                                         style={{ paddingRight: 36 }}
                                     />
@@ -293,27 +306,27 @@ const UserForm = () => {
                     <div className="form-row">
                         <div className="form-group">
                             <label className="form-label form-label-required">Country</label>
-                            <input type="text" className="form-input" value={country} onChange={e => setCountry(e.target.value)} required />
+                            <input name="country" type="text" className="form-input" value={country} onChange={e => setCountry(e.target.value)} />
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">City</label>
-                            <input type="text" className="form-input" value={city} onChange={e => setCity(e.target.value)} required />
+                            <input name="city" type="text" className="form-input" value={city} onChange={e => setCity(e.target.value)} />
                         </div>
                     </div>
                     <div className="form-row">
                         <div className="form-group">
                             <label className="form-label form-label-required">Address</label>
-                            <input type="text" className="form-input" value={address} onChange={e => setAddress(e.target.value)} required />
+                            <input name="address" type="text" className="form-input" value={address} onChange={e => setAddress(e.target.value)} />
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">Postal Code</label>
-                            <input type="text" className="form-input" value={postalCode} onChange={e => setPostalCode(e.target.value)} required />
+                            <input name="postalCode" type="text" className="form-input" value={postalCode} onChange={e => setPostalCode(e.target.value)} />
                         </div>
                     </div>
                     <div className="form-row">
                         <div className="form-group">
                             <label className="form-label form-label-required">Role</label>
-                            <select className="form-input" value={role} onChange={e => setRole(e.target.value)} required>
+                            <select name="role" className="form-input" value={role} onChange={e => setRole(e.target.value)}>
                                 {roleOptions.map(r => (
                                     <option key={r} value={r}>{r}</option>
                                 ))}
@@ -321,7 +334,7 @@ const UserForm = () => {
                         </div>
                         <div className="form-group">
                             <label className="form-label form-label-required">Status</label>
-                            <select className="form-input" value={status} onChange={e => setStatus(e.target.value)} required>
+                            <select name="status" className="form-input" value={status} onChange={e => setStatus(e.target.value)}>
                                 {statusOptions.map(s => (
                                     <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
                                 ))}

@@ -92,3 +92,9 @@ code {
 .btn-icon:hover {
   color: var(--text-white) !important;
 }
+/* Required field left empty: red border (added on save, removed when the user edits it) */
+.field-error,
+.field-error:focus,
+.ql-container.ql-snow.field-error {
+  border-color: #dc3545 !important;
+}
