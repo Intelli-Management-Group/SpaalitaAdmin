@@ -19,6 +19,7 @@ const initialCategoryForm = {
     image: null,
     imagePreview: '',
     parentId: '',
+    removeImage: false,
 };
 
 const CategoryForm = () => {
@@ -36,6 +37,8 @@ const CategoryForm = () => {
         loading,
         error,
         success,
+        fieldErrors,
+        setFieldErrors,
         handleChange,
         setError,
         setSuccess,
@@ -56,6 +59,8 @@ const CategoryForm = () => {
 
                 if (formData.image) {
                     form.append("image", formData.image);
+                } else if (isEdit && formData.removeImage) {
+                    form.append("removeImage", "true");
                 }
 
                 if (isEdit) {
@@ -125,6 +130,9 @@ const CategoryForm = () => {
         populateForm();
     }, [state, id, isEdit]);
 
+    const errStyle = (name: string) =>
+        fieldErrors.includes(name) ? { border: '1px solid #dc3545' } : undefined;
+
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -132,6 +140,7 @@ const CategoryForm = () => {
         setForm(prev => ({
             ...prev,
             image: file,
+            removeImage: false,
             imagePreview: URL.createObjectURL(file),
         }));
     };
@@ -150,7 +159,7 @@ const CategoryForm = () => {
 
                     {success && <div className="success-banner">{success}</div>}
 
-                    <form onSubmit={handleSubmit} className="edit-form">
+                    <form onSubmit={handleSubmit} className="edit-form" noValidate>
 
                         <div className="form-row">
                             <div className="form-group">
@@ -161,18 +170,19 @@ const CategoryForm = () => {
                                     value={form.name}
                                     onChange={handleChange}
                                     className="form-input"
-                                    required
+                                    style={errStyle('name')}
                                 />
                             </div>
 
                             <div className="form-group">
-                                <label className="form-label">Slug</label>
+                                <label className="form-label form-label-required">Slug</label>
                                 <input
                                     type="text"
                                     name="slug"
                                     value={form.slug}
                                     onChange={handleChange}
                                     className="form-input"
+                                    style={errStyle('slug')}
                                 />
                             </div>
                         </div>
@@ -230,7 +240,7 @@ const CategoryForm = () => {
                                         <IconButton
                                             size="small"
                                             onClick={() =>
-                                                setForm(f => ({ ...f, imagePreview: null, image: null, }))
+                                                setForm(f => ({ ...f, imagePreview: null, image: null, removeImage: true }))
                                             }
                                             style={{
                                                 position: 'absolute',
@@ -252,15 +262,20 @@ const CategoryForm = () => {
 
                         {/* Description */}
                         <div className="form-group">
-                            <label className="form-label">Description</label>
+                            <label className="form-label form-label-required">Description</label>
 
+                            <div style={errStyle('description')}>
                             <ReactQuill
                                 theme="snow"
                                 value={form.description || ''}
                                 onChange={(val) =>
-                                    setForm(prev => ({ ...prev, description: val }))
+                                    {
+                                        setForm(prev => ({ ...prev, description: val }));
+                                        if (val && val !== '<p><br></p>') setFieldErrors(fe => fe.filter(n => n !== 'description'));
+                                    }
                                 }
                             />
+                            </div>
                         </div>
 
                         <div className="form-actions">

@@ -28,6 +28,7 @@ export default function useForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [fieldErrors, setFieldErrors] = useState([]);
 
   useEffect(() => {
     if (isEdit && data) {
@@ -47,6 +48,7 @@ export default function useForm({
   const handleChange = e => {
     const { name, value, type, checked } = e.target;
     setForm(f => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
+    setFieldErrors(fe => fe.filter(n => n !== name));
     setError('');
     setSuccess('');
   };
@@ -75,18 +77,21 @@ export default function useForm({
 
   const handleDescriptionChange = useCallback((value) => {
     setForm(f => ({ ...f, [descriptionField]: value }));
+    setFieldErrors(fe => fe.filter(n => n !== descriptionField));
     setError('');
     setSuccess('');
   }, [descriptionField]);
 
   const validate = () => {
-    for (let field of fields) {
-      if (!form[field]) {
-        const fieldLabel = field.charAt(0).toUpperCase() + field.slice(1);
-        setError(`Please fill the required field: ${fieldLabel}`);
-        toast.error(`Please fill the required field: ${fieldLabel}`);
-        return false;
-      }
+    const missingKeys = fields.filter(field => !form[field]);
+    setFieldErrors(missingKeys);
+    const missing = missingKeys
+      .map(field => field.charAt(0).toUpperCase() + field.slice(1));
+    if (missing.length) {
+      const msg = `Please fill the required field${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`;
+      setError(msg);
+      toast.error(msg);
+      return false;
     }
     return true;
   };
@@ -114,6 +119,8 @@ export default function useForm({
     loading,
     error,
     success,
+    fieldErrors,
+    setFieldErrors,
     handleChange,
     handleImageChange,
     handleDescriptionChange,
