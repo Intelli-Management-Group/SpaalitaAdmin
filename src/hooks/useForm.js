@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { toast } from 'react-toastify';
 import { markFieldError, markEditorError } from '../utils/fieldErrors';
 
 /**
@@ -92,7 +91,6 @@ export default function useForm({
     if (missing.length) {
       const msg = `Please fill the required field${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`;
       setError(msg);
-      toast.error(msg);
       return false;
     }
     return true;

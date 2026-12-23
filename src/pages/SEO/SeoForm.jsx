@@ -92,7 +92,6 @@ const SeoForm = () => {
     const msg = reportMissing(requiredSeo.filter(([k]) => !String(form[k] ?? '').trim()).map(([name, label]) => ({ name, label })));
     if (msg) {
       setError(msg);
-      toast.error(msg);
       return;
     }
     setLoading(true);

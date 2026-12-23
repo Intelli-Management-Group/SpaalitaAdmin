@@ -74,12 +74,12 @@ const GiftCardForm = () => {
     fields: ['name', 'sku', 'price', 'qty'],
     onSubmit: async (formData, { setError, setSuccess, setLoading }) => {
       if (selectedCategories.length === 0) {
-        toast.error('Please select at least one category');
+        setError('Please select at least one category');
         return;
       }
       // The API only lists items that have at least one image
       if (formData.existingImages.length + formData.newImages.length === 0) {
-        toast.error('Please add at least one image');
+        setError('Please add at least one image');
         return;
       }
       try {

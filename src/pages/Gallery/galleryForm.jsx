@@ -80,7 +80,6 @@ const GalleryForm = () => {
             reportMissing([{ name: 'image', label: 'Image' }]);
             const msg = isEdit ? 'Please select a new image.' : 'Please select at least one image to upload.';
             setError(msg);
-            toast.error(msg);
             return;
         }
 

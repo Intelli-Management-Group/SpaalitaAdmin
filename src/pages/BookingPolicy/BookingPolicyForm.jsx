@@ -80,7 +80,6 @@ const BookingPolicyForm = ({ policies, setPolicies }) => {
     const msg = reportMissing(missing);
     if (msg) {
       setError(msg);
-      toast.error(msg);
       setLoading(false);
       return;
     }

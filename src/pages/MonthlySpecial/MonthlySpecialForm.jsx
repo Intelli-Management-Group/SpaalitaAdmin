@@ -89,7 +89,6 @@ const MonthlySpecialForm = () => {
         const msg = reportMissing(missing);
         if (msg) {
             setError(msg);
-            toast.error(msg);
             setLoading(false);
             return;
         }

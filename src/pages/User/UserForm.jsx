@@ -115,7 +115,6 @@ const UserForm = () => {
             missing.forEach(markFieldError);
             const msg = `Please fill the required field${missing.length > 1 ? 's' : ''}: ${missing.map(k => labels[k]).join(', ')}`;
             setError(msg);
-            toast.error(msg);
             setLoading(false);
             return;
         }
