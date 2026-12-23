@@ -274,24 +274,40 @@ const ProductForm = () => {
   };
 
   const handleDragEnd = () => {
-    setForm(f => {
-      const images = [...f.newImages];
-      const previews = [...f.imagePreviews];
-      const dragIdx = dragItem.current;
-      const hoverIdx = dragOverItem.current;
-      if (dragIdx === undefined || hoverIdx === undefined || dragIdx === hoverIdx) return f;
-
-      // Move image
-      const [draggedImg] = images.splice(dragIdx, 1);
-      images.splice(hoverIdx, 0, draggedImg);
-
-      // Move preview
-      const [draggedPrev] = previews.splice(dragIdx, 1);
-      previews.splice(hoverIdx, 0, draggedPrev);
-      return { ...f, images, imagePreviews: previews };
-    });
+    // Read the refs now: the setForm updater runs later, after they are reset.
+    const dragIdx = dragItem.current;
+    const hoverIdx = dragOverItem.current;
     dragItem.current = undefined;
     dragOverItem.current = undefined;
+    if (dragIdx === undefined || hoverIdx === undefined || dragIdx === hoverIdx) return;
+
+    setForm(f => {
+      const existingLen = f.existingImages.length;
+      const move = (arr, from, to) => {
+        const copy = [...arr];
+        const [item] = copy.splice(from, 1);
+        copy.splice(to, 0, item);
+        return copy;
+      };
+
+      // Existing and new images are sent as separate lists, so only
+      // reorder within the same group.
+      if (dragIdx < existingLen && hoverIdx < existingLen) {
+        return {
+          ...f,
+          existingImages: move(f.existingImages, dragIdx, hoverIdx),
+          imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx),
+        };
+      }
+      if (dragIdx >= existingLen && hoverIdx >= existingLen) {
+        return {
+          ...f,
+          newImages: move(f.newImages, dragIdx - existingLen, hoverIdx - existingLen),
+          imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx),
+        };
+      }
+      return f;
+    });
   };
 
   const prevQtyRef = useRef(NaN);
