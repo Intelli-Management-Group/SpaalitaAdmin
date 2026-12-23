@@ -175,8 +175,8 @@ const Coupon = () => {
                     ) : (
                         <EmptyState
                             icon={<CardGiftcardIcon style={{ fontSize: 48 }} />}
-                            title="No Gift Cards Found"
-                            description={searchTerm ? 'No gift cards found' : 'No gift cards yet'}
+                            title="No Coupon Found"
+                            description={searchTerm ? 'No coupons found' : 'No coupons yet'}
                         />
                     )}
                 </div>
