@@ -62,8 +62,13 @@
 }
 
 .confirm-close:hover {
-  background: var(--bg-light);
-  color: var(--text-primary);
+  background: var(--danger-color, #dc3545);
+  color: #fff;
+}
+
+.confirm-close:hover svg {
+  color: #fff;
+  fill: #fff;
 }
 
 .confirm-icon {
