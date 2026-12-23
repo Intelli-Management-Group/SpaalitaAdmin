@@ -281,13 +281,16 @@ const GiftCardForm = () => {
     dragOverItem.current = undefined;
   };
 
+  const prevQtyRef = useRef(NaN);
   useEffect(() => {
     const qtyNum = parseInt(form.qty, 10);
+    const prevQty = prevQtyRef.current;
+    prevQtyRef.current = qtyNum;
 
     setForm((prev) => {
       if (qtyNum <= 0 && prev.stock_status !== "outofstock") {
         return { ...prev, stock_status: "outofstock" };
-      } else if (qtyNum > 0 && prev.stock_status === "outofstock") {
+      } else if (qtyNum > 0 && prevQty <= 0 && prev.stock_status === "outofstock") {
         return { ...prev, stock_status: "instock" };
       }
       return prev;
