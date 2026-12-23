@@ -54,7 +54,6 @@ const ProductForm = () => {
     error,
     success,
     handleChange,
-    handleImageChange,
     handleDescriptionChange,
     handleSubmit,
     setError,
@@ -106,6 +105,15 @@ const ProductForm = () => {
         // Send new files. The "[]" suffix is required: without it PHP keeps
         // only one file when it parses the upload itself (as on the live server).
         formData.newImages.forEach(file => form.append("productImages[]", file));
+        // Final picture order across saved and new pictures: a saved picture by its
+        // value, a new one as "new:<position in productImages[]>". First is the main image.
+        const kinds = formData.imageKinds && formData.imageKinds.length === formData.imagePreviews.length
+          ? formData.imageKinds
+          : [...formData.existingImages.map(() => 'e'), ...formData.newImages.map(() => 'n')];
+        let ei = 0, ni = 0;
+        form.append("imageOrder", JSON.stringify(
+          kinds.map(k => (k === 'e' ? formData.existingImages[ei++] : `new:${ni++}`))
+        ));
 
         const resp = isEdit
           ? await updateProduct(id, token, form)
@@ -243,21 +251,42 @@ const ProductForm = () => {
 
 
 
-  const handleRemoveImage = (index, isExisting) => {
+  // Display order of the pictures: 'e' = already saved, 'n' = newly added file.
+  // Saved and new pictures are held in separate lists, so this keeps them in one order.
+  const getKinds = (f) =>
+    f.imageKinds && f.imageKinds.length === f.imagePreviews.length
+      ? f.imageKinds
+      : [...f.existingImages.map(() => 'e'), ...f.newImages.map(() => 'n')];
+
+  const countBefore = (kinds, kind, idx) => kinds.slice(0, idx).filter(k => k === kind).length;
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setForm(prev => ({
+      ...prev,
+      imageKinds: [...getKinds(prev), ...files.map(() => 'n')],
+      newImages: [...prev.newImages, ...files],
+      imagePreviews: [...prev.imagePreviews, ...files.map(file => URL.createObjectURL(file))],
+    }));
+  };
+
+  const handleRemoveImage = (index) => {
     setForm(prev => {
-      if (isExisting) {
-        const updatedExisting = [...prev.existingImages];
-        updatedExisting.splice(index, 1);
-        const updatedPreviews = [...prev.imagePreviews];
-        updatedPreviews.splice(index, 1);
-        return { ...prev, existingImages: updatedExisting, imagePreviews: updatedPreviews };
-      } else {
-        const updatedNew = [...prev.newImages];
-        const updatedPreviews = [...prev.imagePreviews];
-        updatedNew.splice(index - prev.existingImages.length, 1);
-        updatedPreviews.splice(index, 1);
-        return { ...prev, newImages: updatedNew, imagePreviews: updatedPreviews };
+      const kinds = getKinds(prev);
+      const kind = kinds[index];
+      const groupIdx = countBefore(kinds, kind, index);
+      const previews = [...prev.imagePreviews];
+      previews.splice(index, 1);
+      const newKinds = [...kinds];
+      newKinds.splice(index, 1);
+      if (kind === 'e') {
+        const existing = [...prev.existingImages];
+        existing.splice(groupIdx, 1);
+        return { ...prev, existingImages: existing, imagePreviews: previews, imageKinds: newKinds };
       }
+      const added = [...prev.newImages];
+      added.splice(groupIdx, 1);
+      return { ...prev, newImages: added, imagePreviews: previews, imageKinds: newKinds };
     });
   };
 
@@ -282,7 +311,6 @@ const ProductForm = () => {
     if (dragIdx === undefined || hoverIdx === undefined || dragIdx === hoverIdx) return;
 
     setForm(f => {
-      const existingLen = f.existingImages.length;
       const move = (arr, from, to) => {
         const copy = [...arr];
         const [item] = copy.splice(from, 1);
@@ -290,23 +318,16 @@ const ProductForm = () => {
         return copy;
       };
 
-      // Existing and new images are sent as separate lists, so only
-      // reorder within the same group.
-      if (dragIdx < existingLen && hoverIdx < existingLen) {
-        return {
-          ...f,
-          existingImages: move(f.existingImages, dragIdx, hoverIdx),
-          imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx),
-        };
-      }
-      if (dragIdx >= existingLen && hoverIdx >= existingLen) {
-        return {
-          ...f,
-          newImages: move(f.newImages, dragIdx - existingLen, hoverIdx - existingLen),
-          imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx),
-        };
-      }
-      return f;
+      const kinds = getKinds(f);
+      const kind = kinds[dragIdx];
+      const fromGroup = countBefore(kinds, kind, dragIdx);
+      const newKinds = move(kinds, dragIdx, hoverIdx);
+      const toGroup = countBefore(newKinds, kind, hoverIdx);
+
+      const next = { ...f, imageKinds: newKinds, imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx) };
+      if (kind === 'e') next.existingImages = move(f.existingImages, fromGroup, toGroup);
+      else next.newImages = move(f.newImages, fromGroup, toGroup);
+      return next;
     });
   };
 
@@ -594,9 +615,6 @@ const ProductForm = () => {
                   {form.imagePreviews && form.imagePreviews.length > 0 && (
                     <div className="image-preview-wrapper" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       {form.imagePreviews.map((img, i) => {
-                        // Determine if this image is from existingImages
-                        const isExisting = i < form.existingImages.length;
-
                         return (
                           <div
                             key={i}
@@ -618,7 +636,7 @@ const ProductForm = () => {
                             <Button
                               type="button"
                               className="remove-image-btn"
-                              onClick={() => handleRemoveImage(i, isExisting)} // ✅ Pass isExisting
+                              onClick={() => handleRemoveImage(i)}
                               aria-label="Remove image"
                               variant="danger"
                             >
