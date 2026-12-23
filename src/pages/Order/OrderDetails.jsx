@@ -78,8 +78,11 @@ function AddressSection({ icon: Icon, title, address }) {
                 <span style={styles.addressTitle}>{title}</span>
             </div>
             <div style={styles.addressDetails}>
-                <div><b>Name:</b> {address?.firstName || <NotProvided />}</div>
-                <div><b>Address:</b> {address?.lastName || <NotProvided />}</div>
+                <div><b>Name:</b> {[address?.firstName, address?.lastName].filter(Boolean).join(' ') || <NotProvided />}</div>
+                <div><b>Address:</b> {
+                    [address?.address || address?.address1 || address?.addressLine1 || address?.street, address?.address2 || address?.addressLine2]
+                        .filter(Boolean).join(', ') || <NotProvided />
+                }</div>
                 <div><b>City:</b> {address?.city || <NotProvided />}</div>
                 <div><b>State:</b> {address?.state || <NotProvided />}</div>
                 <div><b>ZIP:</b> {address?.zip || <NotProvided />}</div>
