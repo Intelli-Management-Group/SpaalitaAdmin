@@ -133,92 +133,93 @@ const Services = () => {
                         showFilter={false}
                         placeholder="Search services by name, code, or description..."
                     />
-                    {loading ? (
-                        <GlobalLoader text="Loading products..." />
-                    ) : error ? (
-                        <div className="empty-state">{error}</div>
-                    ) : serviceData.length > 0 ? (
-                        <Table
-                            tableClassName="product-table"
-                            columns={[
-                                {
-                                    key: 'image',
-                                    label: 'Image',
-                                    render: (value, item) => {
-                                        const src = mediaUrl(item.image || item.serviceImage) || ImageNotFound;
-                                        return (
-                                            <img src={src} alt={item.name || item.serviceName} style={{ width: 48, height: 48, borderRadius: 6, objectFit: 'cover' }} onError={e => { e.target.src = ImageNotFound; }} />
-                                        );
+                    <div className="product-table-wrapper order-list__table-container">
+                        {loading ? (
+                            <GlobalLoader text="Loading services..." />
+                        ) : error ? (
+                            <div className="empty-state">{error}</div>
+                        ) : serviceData.length > 0 ? (
+                            <Table
+                                tableClassName="product-table"
+                                columns={[
+                                    {
+                                        key: 'image',
+                                        label: 'Image',
+                                        render: (value, item) => {
+                                            const src = mediaUrl(item.image || item.serviceImage) || ImageNotFound;
+                                            return (
+                                                <img src={src} alt={item.name || item.serviceName} style={{ width: 48, height: 48, borderRadius: 6, objectFit: 'cover' }} onError={e => { e.target.src = ImageNotFound; }} />
+                                            );
+                                        },
                                     },
-                                },
-                                {
-                                    key: 'name',
-                                    label: 'Name',
-                                    render: (value, item) => {
-                                        const text = value || item.serviceName || '';
-                                        return text.charAt(0).toUpperCase() + text.slice(1);
-                                    }
-                                },
-                                {
-                                    key: 'description',
-                                    label: 'Description',
-                                    render: (value) => {
-                                        if (!value) return '';
-                                        const plain = value.replace(/<[^>]+>/g, '');
-                                        return plain.length > 40 ? plain.slice(0, 40) + '...' : plain;
+                                    {
+                                        key: 'name',
+                                        label: 'Name',
+                                        render: (value, item) => {
+                                            const text = value || item.serviceName || '';
+                                            return text.charAt(0).toUpperCase() + text.slice(1);
+                                        }
                                     },
-                                },
-                                {
-                                    key: 'createdAt',
-                                    label: 'Created',
-                                    render: value => value ? dayjs(value).format('DD-MMM-YYYY') : '',
-                                },
-                                {
-                                    key: 'actions',
-                                    label: 'Actions',
-                                    render: (value, item) => (
-                                        <>
-                                            <Button className="btn-icon edit" onClick={e => handleEdit(item.id, e)} title={`Edit ${item.name}`} aria-label={`Edit ${item.name}`} variant="icon">
-                                                <EditIcon />
-                                            </Button>
-                                            <Button className="btn-icon delete" onClick={e => handleDelete(item.id, e)} title={`Delete ${item.name}`} aria-label={`Delete ${item.name}`} variant="danger">
-                                                <DeleteIcon />
-                                            </Button>
-                                        </>
-                                    ),
-                                },
-                            ]}
-                            data={serviceData}
-                        />
-                    ) : (
-                        <EmptyState
-                            icon={<ArticleIcon style={{ fontSize: 48 }} />}
-                            title="No Services Found"
-                            description={searchTerm ? 'No services found' : 'No services yet'}
+                                    {
+                                        key: 'description',
+                                        label: 'Description',
+                                        render: (value) => {
+                                            if (!value) return '';
+                                            const plain = value.replace(/<[^>]+>/g, '');
+                                            return plain.length > 40 ? plain.slice(0, 40) + '...' : plain;
+                                        },
+                                    },
+                                    {
+                                        key: 'createdAt',
+                                        label: 'Created',
+                                        render: value => value ? dayjs(value).format('DD-MMM-YYYY') : '',
+                                    },
+                                    {
+                                        key: 'actions',
+                                        label: 'Actions',
+                                        render: (value, item) => (
+                                            <>
+                                                <Button className="btn-icon edit" onClick={e => handleEdit(item.id, e)} title={`Edit ${item.name}`} aria-label={`Edit ${item.name}`} variant="icon">
+                                                    <EditIcon />
+                                                </Button>
+                                                <Button className="btn-icon delete" onClick={e => handleDelete(item.id, e)} title={`Delete ${item.name}`} aria-label={`Delete ${item.name}`} variant="danger">
+                                                    <DeleteIcon />
+                                                </Button>
+                                            </>
+                                        ),
+                                    },
+                                ]}
+                                data={serviceData}
+                            />
+                        ) : (
+                            <EmptyState
+                                icon={<ArticleIcon style={{ fontSize: 48 }} />}
+                                title="No Services Found"
+                                description={searchTerm ? 'No services found' : 'No services yet'}
+                            />
+                        )}
+                    </div>
+                    </div>
+                    {totalPages > 1 && !loading && (
+                        <Pagination
+                            currentPage={page}
+                            totalPages={totalPages}
+                            onPageChange={(newPage) => handlePageChange(null, newPage)}
+                            showInfo={true}
+                            showJumper={totalPages > 10}
                         />
                     )}
-
-                </div>
-                {totalPages > 1 && !loading && (
-                    <Pagination
-                        currentPage={page}
-                        totalPages={totalPages}
-                        onPageChange={(newPage) => handlePageChange(null, newPage)}
-                        showInfo={true}
-                        showJumper={totalPages > 10}
+                    <ConfirmDialog
+                        isOpen={confirmDialog.isOpen}
+                        onClose={closeConfirmDialog}
+                        onConfirm={confirmDelete}
+                        title="Delete Service"
+                        message={`Are you sure you want to delete "${confirmDialog.itemName}"? This action cannot be undone.`}
+                        confirmText="Delete"
+                        cancelText="Cancel"
+                        type="danger"
                     />
-                )}
-                <ConfirmDialog
-                    isOpen={confirmDialog.isOpen}
-                    onClose={closeConfirmDialog}
-                    onConfirm={confirmDelete}
-                    title="Delete Service"
-                    message={`Are you sure you want to delete "${confirmDialog.itemName}"? This action cannot be undone.`}
-                    confirmText="Delete"
-                    cancelText="Cancel"
-                    type="danger"
-                />
-            </div>
+                </div>
         </DashboardLayout>
     );
 };

@@ -131,7 +131,8 @@ const Category = () => {
                         placeholder="Search products by Name or SKU..."
                     />
                 </div>
-                <div className="category-table-wrapper">
+                {/* <div className="category-table-wrapper"> */}
+                <div className="product-table-wrapper order-list__table-container">
                     {loading ? (
                         <GlobalLoader text="Loading categories..." />
                     ) : tableData.length === 0 ? (
