@@ -39,6 +39,7 @@ import Category from './pages/Category/Category';
 import CategoryForm from './pages/Category/CategoryForm';
 import SeoPages from './pages/SEO/SeoPages';
 import SeoForm from './pages/SEO/SeoForm';
+import Shipping from './pages/Shipping/Shipping';
 
 function App() {
   return (
@@ -84,6 +85,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <SeoForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/shipping"
+              element={
+                <ProtectedRoute>
+                  <Shipping />
                 </ProtectedRoute>
               }
             />

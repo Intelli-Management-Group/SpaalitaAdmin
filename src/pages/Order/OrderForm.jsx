@@ -488,9 +488,7 @@ const OrderForm = ({ order, onSave, onCancel }) => {
                                                 Shipping
                                             </td>
                                             <td className="order-summary-value order-item-price">
-                                                {form.shippingPrice !== undefined && form.shippingPrice !== null
-                                                    ? `$${parseFloat(form.shippingPrice).toFixed(2)}`
-                                                    : '$0.00'}
+                                                ${((form.shippingAmount || 0) - (form.coupon?.freeShippingAmount || 0)).toFixed(2)}
                                             </td>
                                         </tr>
                                         {/* Order Total row */}

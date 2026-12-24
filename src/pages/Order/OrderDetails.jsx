@@ -171,6 +171,10 @@ function OrderDetails({ order, onBack, onEditOrder }) {
                             <td>{order.status}</td>
                         </tr>
                         <tr>
+                            <th>Shipping</th>
+                            <td>${((order.shippingAmount || 0) - (order.coupon?.freeShippingAmount || 0)).toFixed(2)}</td>
+                        </tr>
+                        <tr>
                             <th>Total</th>
                             <td>${order.totalAmount}</td>
                         </tr>

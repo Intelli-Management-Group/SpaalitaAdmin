@@ -17,6 +17,7 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import DiscountIcon from '@mui/icons-material/Discount';
 import CategoryIcon from '@mui/icons-material/Category';
 import SearchIcon from '@mui/icons-material/Search';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import './DashboardLayout.css';
 import logo from "../../assets/logo.png"
 import Button from '../../components/Button/Button';
@@ -60,6 +61,7 @@ const DashboardLayout = ({ children }) => {
                 { path: '/category', icon: <CategoryIcon />, label: 'Category' },                
                 { path: '/giftCards', icon: <CardGiftcardIcon />, label: 'GiftCard' },
                 { path: '/coupon', icon: <DiscountIcon />, label: 'Coupon' },
+                { path: '/shipping', icon: <LocalShippingIcon />, label: 'Shipping' },
                 { path: '/services', icon: <BuildIcon />, label: 'Services' },
                 { path: '/seo', icon: <SearchIcon />, label: 'SEO Management' },
                 { path: '/bookingPolicy', icon: <PolicyIcon />, label: 'BookingPolicy' },

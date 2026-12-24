@@ -292,10 +292,7 @@ const CouponForm = () => {
                                         }
                                     />
                                     <span className="checkbox-text">
-                                        Check this box if the coupon grants free shipping.
-                                        A free shipping method must be enabled in your shipping
-                                        settings zone and be set to require "a valid free shipping
-                                        coupon".
+                                        Check this box if the coupon grants free shipping (the flat shipping rate is not charged).
                                     </span>
                                 </div>
                             </div>
