@@ -50,20 +50,20 @@
   gap: 20px;
 }
 
-.form-group {
+:where(.login-container) .form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.form-label {
+:where(.login-container) .form-label {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-white);
 }
 
 /* Input */
-.form-input {
+:where(.login-container) .form-input {
   border: 2px solid transparent;
   border-radius: 8px;
   font-size: 14px;
@@ -71,13 +71,13 @@
   transition: all 0.25s ease;
 }
 
-.password-wrapper {
+:where(.login-container) .password-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.password-wrapper .form-input {
+:where(.login-container) .password-wrapper .form-input {
   width: 100%;
   padding-right: 45px;
 }
@@ -161,7 +161,7 @@
 }
 
 /* Error */
-.error-message {
+:where(.login-container) .error-message {
   padding: 10px 12px;
   background: var(--bg-gray);
   border: 1px solid var(--primary-color) !important;
