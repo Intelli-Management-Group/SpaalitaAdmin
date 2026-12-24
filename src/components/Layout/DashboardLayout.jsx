@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -21,11 +21,20 @@ import './DashboardLayout.css';
 import logo from "../../assets/logo.png"
 import Button from '../../components/Button/Button';
 
+// Each page renders its own layout, so keep the menu scroll position outside the component
+let sidebarScrollTop = 0;
+
 const DashboardLayout = ({ children }) => {
+    const navRef = useRef(null);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+
+    // Restore before paint so the menu does not jump to the top
+    useLayoutEffect(() => {
+        navRef.current.scrollTop = sidebarScrollTop;
+    }, []);
 
     const toggleSidebar = () => {
         setSidebarOpen(!sidebarOpen);
@@ -70,7 +79,11 @@ const DashboardLayout = ({ children }) => {
                     
                 </div>
 
-                <nav className="sidebar-nav">
+                <nav
+                    className="sidebar-nav"
+                    ref={navRef}
+                    onScroll={(e) => { sidebarScrollTop = e.currentTarget.scrollTop; }}
+                >
                     {navItems.map((section, index) => (
                         <div key={index} className="nav-section">
                             <div className="nav-section-title">{section.section}</div>
