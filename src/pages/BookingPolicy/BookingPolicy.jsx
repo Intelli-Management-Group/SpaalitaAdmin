@@ -92,7 +92,7 @@ const BookingPolicy = () => {
 
     const handleDelete = useCallback((id, e) => {
         e.stopPropagation();
-        const item = policies.find(item => item.id === id);
+        const item = policies.find(item => item._id === id);
         setConfirmDialog({
             isOpen: true,
             itemId: id,
