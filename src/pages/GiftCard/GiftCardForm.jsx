@@ -60,7 +60,6 @@ const GiftCardForm = () => {
     error,
     success,
     handleChange,
-    handleImageChange,
     handleDescriptionChange,
     handleSubmit,
     setError,
@@ -109,6 +108,15 @@ const GiftCardForm = () => {
         // Send new files. The "[]" suffix is required: without it PHP keeps
         // only one file when it parses the upload itself (as on the live server).
         formData.newImages.forEach(file => form.append("productImages[]", file));
+        // Final picture order across saved and new pictures: a saved picture by its
+        // value, a new one as "new:<position in productImages[]>". First is the main image.
+        const kinds = formData.imageKinds && formData.imageKinds.length === formData.imagePreviews.length
+          ? formData.imageKinds
+          : [...formData.existingImages.map(() => 'e'), ...formData.newImages.map(() => 'n')];
+        let ei = 0, ni = 0;
+        form.append("imageOrder", JSON.stringify(
+          kinds.map(k => (k === 'e' ? formData.existingImages[ei++] : `new:${ni++}`))
+        ));
 
         const resp = isEdit
           ? await updateGiftCard(id, token, form)
@@ -158,6 +166,8 @@ const GiftCardForm = () => {
             description: resp.data.description || '',
             short_description: resp.data.short_description || '',
             slug: resp.data.slug || '',
+            // A saved slug is the item's link: never rebuild it from the name
+            slugManuallyEdited: Boolean(resp.data.slug),
             regular_price: resp.data.regular_price || '',
             sale_price: resp.data.sale_price || '',
             tax_status: resp.data.tax_status || 'none',
@@ -230,21 +240,42 @@ const GiftCardForm = () => {
 
 
 
-  const handleRemoveImage = (index, isExisting) => {
+  // Display order of the pictures: 'e' = already saved, 'n' = newly added file.
+  // Saved and new pictures are held in separate lists, so this keeps them in one order.
+  const getKinds = (f) =>
+    f.imageKinds && f.imageKinds.length === f.imagePreviews.length
+      ? f.imageKinds
+      : [...f.existingImages.map(() => 'e'), ...f.newImages.map(() => 'n')];
+
+  const countBefore = (kinds, kind, idx) => kinds.slice(0, idx).filter(k => k === kind).length;
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setForm(prev => ({
+      ...prev,
+      imageKinds: [...getKinds(prev), ...files.map(() => 'n')],
+      newImages: [...prev.newImages, ...files],
+      imagePreviews: [...prev.imagePreviews, ...files.map(file => URL.createObjectURL(file))],
+    }));
+  };
+
+  const handleRemoveImage = (index) => {
     setForm(prev => {
-      if (isExisting) {
-        const updatedExisting = [...prev.existingImages];
-        updatedExisting.splice(index, 1);
-        const updatedPreviews = [...prev.imagePreviews];
-        updatedPreviews.splice(index, 1);
-        return { ...prev, existingImages: updatedExisting, imagePreviews: updatedPreviews };
-      } else {
-        const updatedNew = [...prev.newImages];
-        const updatedPreviews = [...prev.imagePreviews];
-        updatedNew.splice(index - prev.existingImages.length, 1);
-        updatedPreviews.splice(index, 1);
-        return { ...prev, newImages: updatedNew, imagePreviews: updatedPreviews };
+      const kinds = getKinds(prev);
+      const kind = kinds[index];
+      const groupIdx = countBefore(kinds, kind, index);
+      const previews = [...prev.imagePreviews];
+      previews.splice(index, 1);
+      const newKinds = [...kinds];
+      newKinds.splice(index, 1);
+      if (kind === 'e') {
+        const existing = [...prev.existingImages];
+        existing.splice(groupIdx, 1);
+        return { ...prev, existingImages: existing, imagePreviews: previews, imageKinds: newKinds };
       }
+      const added = [...prev.newImages];
+      added.splice(groupIdx, 1);
+      return { ...prev, newImages: added, imagePreviews: previews, imageKinds: newKinds };
     });
   };
 
@@ -261,24 +292,32 @@ const GiftCardForm = () => {
   };
 
   const handleDragEnd = () => {
-    setForm(f => {
-      const images = [...f.newImages];
-      const previews = [...f.imagePreviews];
-      const dragIdx = dragItem.current;
-      const hoverIdx = dragOverItem.current;
-      if (dragIdx === undefined || hoverIdx === undefined || dragIdx === hoverIdx) return f;
-
-      // Move image
-      const [draggedImg] = images.splice(dragIdx, 1);
-      images.splice(hoverIdx, 0, draggedImg);
-
-      // Move preview
-      const [draggedPrev] = previews.splice(dragIdx, 1);
-      previews.splice(hoverIdx, 0, draggedPrev);
-      return { ...f, images, imagePreviews: previews };
-    });
+    // Read the refs now: the setForm updater runs later, after they are reset.
+    const dragIdx = dragItem.current;
+    const hoverIdx = dragOverItem.current;
     dragItem.current = undefined;
     dragOverItem.current = undefined;
+    if (dragIdx === undefined || hoverIdx === undefined || dragIdx === hoverIdx) return;
+
+    setForm(f => {
+      const move = (arr, from, to) => {
+        const copy = [...arr];
+        const [item] = copy.splice(from, 1);
+        copy.splice(to, 0, item);
+        return copy;
+      };
+
+      const kinds = getKinds(f);
+      const kind = kinds[dragIdx];
+      const fromGroup = countBefore(kinds, kind, dragIdx);
+      const newKinds = move(kinds, dragIdx, hoverIdx);
+      const toGroup = countBefore(newKinds, kind, hoverIdx);
+
+      const next = { ...f, imageKinds: newKinds, imagePreviews: move(f.imagePreviews, dragIdx, hoverIdx) };
+      if (kind === 'e') next.existingImages = move(f.existingImages, fromGroup, toGroup);
+      else next.newImages = move(f.newImages, fromGroup, toGroup);
+      return next;
+    });
   };
 
   const prevQtyRef = useRef(NaN);
@@ -364,7 +403,11 @@ const GiftCardForm = () => {
                     name="slug"
                     className="form-input"
                     value={form.slug}
-                    onChange={handleChange}
+                    onChange={e => {
+                      handleChange(e);
+                      // An emptied box goes back to following the name
+                      setForm(f => ({ ...f, slugManuallyEdited: e.target.value !== '' }));
+                    }}
                     placeholder="product-slug"
                   />
                 </div>
@@ -564,9 +607,6 @@ const GiftCardForm = () => {
                   {form.imagePreviews && form.imagePreviews.length > 0 && (
                     <div className="image-preview-wrapper" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       {form.imagePreviews.map((img, i) => {
-                        // Determine if this image is from existingImages
-                        const isExisting = i < form.existingImages.length;
-
                         return (
                           <div
                             key={i}
@@ -588,7 +628,7 @@ const GiftCardForm = () => {
                             <Button
                               type="button"
                               className="remove-image-btn"
-                              onClick={() => handleRemoveImage(i, isExisting)} // ✅ Pass isExisting
+                              onClick={() => handleRemoveImage(i)}
                               aria-label="Remove image"
                               variant="danger"
                             >
