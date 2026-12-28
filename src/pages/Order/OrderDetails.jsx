@@ -175,6 +175,10 @@ function OrderDetails({ order, onBack, onEditOrder }) {
                             <td>${((order.shippingAmount || 0) - (order.coupon?.freeShippingAmount || 0)).toFixed(2)}</td>
                         </tr>
                         <tr>
+                            <th>Tax{order.taxRate ? ` (${order.taxRate}%)` : ''}</th>
+                            <td>${(order.taxAmount || 0).toFixed(2)}</td>
+                        </tr>
+                        <tr>
                             <th>Total</th>
                             <td>${order.totalAmount}</td>
                         </tr>

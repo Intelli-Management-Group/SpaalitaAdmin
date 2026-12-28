@@ -491,6 +491,16 @@ const OrderForm = ({ order, onSave, onCancel }) => {
                                                 ${((form.shippingAmount || 0) - (form.coupon?.freeShippingAmount || 0)).toFixed(2)}
                                             </td>
                                         </tr>
+                                        {/* Tax row */}
+                                        <tr className="order-summary-row">
+                                            <td colSpan={2}></td>
+                                            <td className="order-summary-label">
+                                                Tax{form.taxRate ? ` (${form.taxRate}%)` : ''}
+                                            </td>
+                                            <td className="order-summary-value order-item-price">
+                                                ${(form.taxAmount || 0).toFixed(2)}
+                                            </td>
+                                        </tr>
                                         {/* Order Total row */}
                                         <tr className="order-summary-row order-total-row">
                                             <td colSpan={2}></td>
