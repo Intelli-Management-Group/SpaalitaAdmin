@@ -4,11 +4,13 @@ export const ORDER_STATUS = {
   PENDING: 'pending',
   PAID: 'paid',
   PROCESSING: 'processing',
+  ON_HOLD: 'on-hold',
   SHIPPED: 'shipped',
   DELIVERED: 'delivered',
   COMPLETED: 'completed',
   CANCELLED: 'cancelled',
-  REFUNDED: 'refunded'
+  REFUNDED: 'refunded',
+  FAILED: 'failed'
 };
 
 // Order Status Options for Filters and Dropdowns
@@ -16,13 +18,13 @@ export const ORDER_STATUS_OPTIONS = [
   { value: ORDER_STATUS.PENDING, label: 'Pending Payment' },
   { value: ORDER_STATUS.PAID, label: 'Paid' },
   { value: 'processing', label: 'Processing' },
-  { value: 'on-hold', label: 'On hold' },
+  { value: ORDER_STATUS.ON_HOLD, label: 'On hold' },
   { value: ORDER_STATUS.SHIPPED, label: 'Shipped' },
   { value: ORDER_STATUS.DELIVERED, label: 'Delivered' },
   { value: ORDER_STATUS.COMPLETED, label: 'Completed' },
   { value: ORDER_STATUS.CANCELLED, label: 'Cancelled' },
   { value: 'refund', label: 'Refund' },
-  { value: 'failed', label: 'Failed' },
+  { value: ORDER_STATUS.FAILED, label: 'Failed' },
   { value: ORDER_STATUS.REFUNDED, label: 'Refunded' }
 ];
 
@@ -116,6 +118,11 @@ export const PAYMENT_METHODS = {
 
 // Validation Rules
 export const VALIDATION_RULES = {
+  // Billing and shipping address fields
+  firstName: { required: true },
+  lastName: { required: true },
+  address: { required: true },
+  city: { required: true },
   customerName: {
     required: true,
     minLength: 2,
