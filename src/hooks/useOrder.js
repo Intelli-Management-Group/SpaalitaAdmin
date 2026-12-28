@@ -86,7 +86,7 @@ const useOrder = (initialOrders = []) => {
         orderId: Date.now(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        status: orderData.status || 'Pending',
+        status: orderData.status || 'pending',
         total: calculateOrderTotal(orderData.items, orderData.shippingPrice)
       };
 
