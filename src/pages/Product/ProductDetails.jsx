@@ -33,13 +33,14 @@ const styles = {
   },
 };
 
-function ProductDetails({ product, onBack, onEditProduct }) {
+// Also used for gift cards, which pass their own itemName
+function ProductDetails({ product, onBack, onEditProduct, itemName = 'Product' }) {
   if (!product) {
     return (
       <DashboardLayout>
         <div className="order-details-container">
-          <h2>Product Not Found</h2>
-          <Button onClick={onBack} variant="secondary">Back to Products</Button>
+          <h2>{itemName} Not Found</h2>
+          <Button onClick={onBack} variant="secondary">Back to {itemName}s</Button>
         </div>
       </DashboardLayout>
     );
@@ -49,18 +50,18 @@ function ProductDetails({ product, onBack, onEditProduct }) {
     <DashboardLayout>
       <div className="order-details-container">
         <PageTitle
-          title="Product Details"
+          title={`${itemName} Details`}
           button={true}
-          buttonLabel="Edit Product"
+          buttonLabel={`Edit ${itemName}`}
           onButtonClick={() => onEditProduct(product.id)}
           backButton={true}
-          backButtonLabel="Back to Products"
+          backButtonLabel={`Back to ${itemName}s`}
           onBackButtonClick={onBack}
         />
         <table className="product-table news-item" style={styles.table}>
           <tbody>
             <tr>
-              <th style={styles.thId}>Product ID</th>
+              <th style={styles.thId}>{itemName} ID</th>
               <td>{product.id}</td>
             </tr>
             <tr>
@@ -80,7 +81,7 @@ function ProductDetails({ product, onBack, onEditProduct }) {
                       <img
                         key={idx}
                         src={mediaUrl(img, 'products')}
-                        alt={`Product ${product.name} ${idx + 1}`}
+                        alt={`${itemName} ${product.name} ${idx + 1}`}
                         style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, border: '1px solid #eee' }}
                         onError={e => { e.target.src = ImageNotFound; }}
                       />

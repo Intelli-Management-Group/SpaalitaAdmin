@@ -131,6 +131,7 @@ const GiftCard = () => {
         product={product}
         onBack={handleBackFromView}
         onEditProduct={handleEditFromView}
+        itemName="Gift Card"
       />
     );
   }
