@@ -30,3 +30,5 @@ config.bat
 .env
 .env.local
 .env.*.local
+
+coverage

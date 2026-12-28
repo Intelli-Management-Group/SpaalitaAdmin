@@ -1,0 +1,201 @@
+// Functional test cases for the admin panel.
+// Each case: [functionality, steps, expected result, patterns]
+// `patterns` are regular expressions matched against automated test names.
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const exact = (name) => `^${esc(name)}$`;
+
+/** The cases every list screen shares. */
+const listCases = (list, noun, menu, { search = true, paging = false } = {}) => [
+  ['View list', `Open ${menu} from the sidebar.`, `All ${noun} records are listed.`, [exact(`'${list}' list shows the records`)]],
+  ['Empty list', `Open ${menu} when there are no records.`, 'An empty-state message is shown.', [exact(`'${list}' list shows an empty state`)]],
+  ['Open add form', 'Click the Add button.', `The new ${noun} form opens.`, [exact(`'${list}' list opens the add form`)]],
+  ['Open edit form', 'Click the edit icon on a row.', `The edit form for that ${noun} opens.`, [exact(`'${list}' list opens the edit form`)]],
+  ['Delete', 'Click the delete icon, then confirm.', 'The record is deleted and a success message is shown.', [exact(`'${list}' list deletes after confirmation`)]],
+  ['Cancel delete', 'Click the delete icon, then Cancel.', 'Nothing is deleted.', [exact(`'${list}' list keeps the record when delete is cancelled`)]],
+  ['Delete rejected by server', 'Delete a record while the server returns an error.', 'The record stays; no success message.', [exact(`'${list}' list keeps the record when the server rejects the delete`)]],
+  ...(search ? [['Search', 'Type a term in the search box.', 'The list is requested with that search term.', [exact(`'${list}' search asks the server for the typed term`)]]] : []),
+  ...(paging ? [['Pagination', 'Click Next page.', 'The next page of records is loaded.', [exact(`'${list}' pagination loads the next page`)]]] : []),
+];
+
+const required = (form, fields) => [
+  'Required fields', 'Open the add form and submit it empty.', `A message lists the missing fields (${fields}); nothing is saved.`,
+  [exact(`${form} form, submitted empty lists the missing fields and saves nothing`)],
+];
+
+/** Cases shared by the Product and Gift Card forms. */
+const catalogCases = (name, form) => [
+  required(form, 'name, SKU, price, quantity'),
+  ['Add', 'Fill all fields, pick a category, add an image, submit.', 'The record is created with the entered values and the list opens.', [exact(`'${name}' add and edit creates the record and returns to the list`)]],
+  ['Edit: load', 'Open an existing record.', 'The saved values and images are shown.', [exact(`'${name}' add and edit loads the saved values when editing`)]],
+  ['Edit: save', 'Remove one image and save.', 'The record is updated and the other images are kept.', [exact(`'${name}' add and edit updates the record, keeping the images that were not removed`)]],
+  ['Edit: keep slug', 'Open a record that has a custom slug.', 'The saved slug is unchanged.', [`^'${name}' add and edit keeps a saved slug`, `^'${name}' add and edit creates a slug for`]],
+  ['Typed slug', 'Type your own slug, then change the name. Then empty the slug and change the name.', 'The typed slug is kept; an empty slug follows the name again.', [`^'${name}' add and edit (keeps a typed slug|follows the name again)`]],
+  ['Automatic slug', 'Type a name with spaces and symbols.', 'A clean, hyphenated slug is generated.', [exact(`'${name}' add and edit generates the slug from the name`)]],
+  ['Stock status', 'Change quantity to 0, then to 5.', 'Status becomes Out of Stock, then In Stock.', [exact(`'${name}' add and edit sets the stock status from the quantity`)]],
+  ['Stock status after clearing', 'Type 0 as quantity, erase it, type 5.', 'Status returns to In Stock.', [`^'${name}' add and edit restores In Stock`]],
+  ['Category required', 'Submit without a category.', 'An error asks for a category; nothing is saved.', [exact(`'${name}' add and edit requires a category`)]],
+  ['Category rules', 'Select a parent category and one of its children.', 'Other parents and sibling children cannot be selected.', [exact(`'${name}' add and edit allows one parent category with one child`)]],
+  ['Image required', 'Submit without an image.', 'An error asks for an image; nothing is saved.', [exact(`'${name}' add and edit requires an image`)]],
+  ['Remove image', 'Add two images and remove one.', 'One preview remains.', [exact(`'${name}' add and edit removes a newly added image`)]],
+  ['Server error', 'Save while the server rejects the request.', 'The server message is shown and the form stays open.', [exact(`'${name}' add and edit shows the server error when saving fails`)]],
+  ['Cancel', 'Click Cancel.', 'The list opens; nothing is saved.', [exact(`'${name}' add and edit cancels without saving`)]],
+];
+
+export const modules = [
+  ['Authentication', 'AUTH', [
+    ['Protected pages', 'While signed out, open any admin URL.', 'The login page is shown.', ['^routing sends a visitor from ', '^ProtectedRoute redirects']],
+    ['Login and logout', 'Sign in, browse, then log out.', 'Dashboard opens after sign-in; logout clears the session.', ['^routing logs in, visits a page and logs out$']],
+    ['Required fields', 'Submit with username and/or password empty.', 'An error is shown and no request is sent.', ['^Login requires both fields']],
+    ['Failed login', 'Sign in with a wrong password, or while the server is down.', 'An error message is shown; user stays on login.', ['^Login reports a failed login']],
+    ['Remember me', 'Tick Remember me, sign in, return to login.', 'The username is prefilled.', ['^Login remembers the username', '^Login prefills']],
+    ['Show password', 'Click the eye icon.', 'The password becomes readable.', ['^Login can show the password$']],
+    ['Expired session', 'Make a request after the token expires.', 'The session is cleared.', ['^api client clears the session on 401']],
+  ]],
+  ['Navigation and layout', 'NAV', [
+    ['Every menu page', 'While signed in, open each admin URL.', 'Each page opens with its heading; unknown URLs show the Dashboard.', ['^routing shows ']],
+    ['Sidebar', 'Check the active item; open and close the menu on a small screen.', 'Current page is highlighted; menu opens and closes.', ['^sidebar marks']],
+    ['Sidebar scroll', 'Scroll the sidebar and change page.', 'Scroll position is kept.', ['^sidebar keeps']],
+  ]],
+  ['Dashboard', 'DASH', [
+    ['Statistics', 'Open the Dashboard.', 'Statistics are shown; missing values show 0.', ['^Dashboard shows the statistics']],
+    ['Retry', 'Load while the server fails, then click Retry.', 'Statistics load.', ['^Dashboard can retry']],
+  ]],
+  ['Orders', 'ORD', [
+    ['View list', 'Open Orders.', 'Orders show short ID and formatted amount; Add Order is disabled.', ['^Orders lists orders']],
+    ['Guest customer', 'View an order with no user account.', 'Guest name or N/A is shown.', ['^Orders labels a customer']],
+    ['Empty list', 'Open Orders with none, or search with no match.', 'A matching empty message is shown.', ['^Order list explains', '^Orders explains an empty']],
+    ['Status filter and search', 'Pick a status; type a search term.', 'The list is requested with the filter.', ['^Orders filters by status']],
+    ['Pagination', 'Click Next page.', 'The next page loads.', ['^Order list requests the next page']],
+    ['Load failure', 'Open Orders while the server fails.', 'An error message is shown.', ['^Order list reports']],
+    ['View details and shipping', 'Open an order, with and without free shipping.', 'Details show the shipping actually charged.', ['^Orders shows the charged shipping']],
+    ['Edit: amounts', 'Edit an order.', 'Items, subtotal, shipping, tax and payment method are shown.', ['^Order edit form shows the item']],
+    ['Edit: status', 'Change the status and click Update.', 'The new status is saved.', ['^Orders saves a status change']],
+    ['Edit: addresses', 'Edit every billing and shipping field and save.', 'All fields are saved.', ['^Order edit form edits and saves', '^Order edit form says when no address']],
+    ['Edit: date and time', 'Change the order date and time and save.', 'The new date and time are saved.', ['^Order edit form changes the order date']],
+    ['Edit: failure', 'Save while the server fails or does not confirm.', 'An error is shown and the form stays open.', ['^Order edit form keeps the form open', '^Order edit form shows the server message']],
+    ['Edit: cancel', 'Click Cancel.', 'Nothing is saved.', ['^Order edit form cancels']],
+    ['Delete', 'Delete an order and confirm.', 'The order is removed.', ['^Orders deletes an order$']],
+    ['Delete cancelled or rejected', 'Cancel the dialog, or delete while the server fails.', 'The order stays.', ['^Order list keeps the order']],
+    ['View: tax', 'Open an order with tax, and one without.', 'Tax rate and amount are shown; $0.00 when there is none.', ['^Order view screen shows the tax', '^Order view screen shows zero tax']],
+    ['View: addresses', 'Open an order with billing and shipping addresses.', 'Both are shown; empty fields read Not Provided.', ['^Order view screen shows the billing']],
+  ]],
+  ['Products', 'PRD', [
+    ...listCases('Products', 'product', 'Products', { paging: true }),
+    ['Low stock', 'View products with quantity 9 and 10.', 'Only the one below 10 is flagged Low.', ['^list specifics Products flags low stock']],
+    ['View details', 'Click view on a product, then Back.', 'Details open; Back returns to the list.', ['^list specifics Products shortens long names', '^Product details ']],
+    ...catalogCases('Product', 'Product'),
+    ['Image order', 'Drag an image to the first position and save.', 'The new order is saved.', ['^image reordering Product ']],
+  ]],
+  ['Categories', 'CAT', [
+    ['View list', 'Open Categories.', 'Children are indented under their parent.', ['^list specifics Categories indent']],
+    ['Empty list', 'Open with no categories.', 'An empty-state message is shown.', ['^Category list actions shows an empty state']],
+    ['Search and pagination', 'Search, then click Next page.', 'Matching results and the next page are requested.', ['^Category list actions searches', '^Category list actions requests the next page']],
+    ['Open add and edit', 'Click Add, or the edit icon.', 'The matching form opens.', ['^Category list actions opens the']],
+    ['Delete', 'Delete a category and confirm.', 'A success message is shown.', ['^Category list actions deletes']],
+    ['Delete rejected', 'Delete while the server fails.', 'An error message is shown.', ['^Category list actions reports a rejected delete']],
+    required('Category', 'name, slug, description'),
+    ['Add', 'Fill the fields and save.', 'The category is created.', ['^Category form creates a root category']],
+    ['Parent choices', 'Open the parent drop-down while editing.', 'Only other top-level categories are offered.', ['^Category form offers only other root']],
+    ['Edit', 'Open a category and save.', 'It is updated.', ['^Category add and edit loads and updates']],
+    ['Image upload and removal', 'Upload a new image, or remove the saved one, and save.', 'The image change is sent.', ['^Category add and edit uploads', '^Category add and edit removes']],
+    ['Server error', 'Save while the server rejects the request.', 'The server message is shown.', ['^Category add and edit shows the server error']],
+    ['Cancel', 'Click Cancel.', 'The list opens; nothing is saved.', ['^Category form cancels']],
+  ]],
+  ['Gift Cards', 'GFT', [
+    ...listCases('Gift Cards', 'gift card', 'Gift Cards', { paging: true }),
+    ...catalogCases('Gift card', 'Gift card'),
+    ['Image order', 'Drag the second image to the first position and save.', 'The new order is saved.', ['^image reordering Gift card ']],
+    ['View details', 'Click view on a gift card, then Back.', 'Details open with Gift Card labels; Back returns to the list.', ['^Gift card view shows the details']],
+    ['Edit from details', 'On the details screen, click Edit.', 'The gift card edit form opens.', ['^Gift card view opens the gift card edit form']],
+  ]],
+  ['Coupons', 'CPN', [
+    ...listCases('Coupons', 'coupon', 'Coupon', { paging: true }),
+    required('Coupon', 'code, discount type, amount, expiry date'),
+    ['Add', 'Fill the fields, tick free shipping, save.', 'The coupon is created with the entered values.', ['^Coupon form sends numbers']],
+    ['Edit', 'Open a coupon and save.', 'Values load and the update is saved.', ['^Coupon edit ']],
+    ['Duplicate code', 'Save a code that already exists.', 'The server message is shown.', ['^Coupon form shows a duplicate']],
+    ['Minimum and maximum spend', 'Enter both amounts and save.', 'Both are saved as numbers.', ['^Coupon limits and products sends the minimum']],
+    ['Usage limits', 'Enter the limit per coupon and per user, then save.', 'Both limits are saved.', ['^Coupon limits and products sends both usage limits$']],
+    ['Products and excluded products', 'Pick a product and an excluded product, then save.', 'Both choices are saved.', ['^Coupon limits and products sends the chosen']],
+    ['Saved values kept on edit', 'Open a coupon that has limits, products and categories, and save unchanged.', 'All values are kept, including categories (the form has no category boxes).', ['^Coupon limits and products keeps every saved value']],
+  ]],
+  ['Services', 'SRV', [
+    ...listCases('Services', 'service', 'Services', { paging: true }),
+    ['Load failure', 'Open Services while the server fails.', 'The empty state is shown.', ['^list specifics Services shows a load error']],
+    required('Service', 'name, description'),
+    ['Add with image', 'Choose a service, describe it, add an image, save.', 'The service is created with the image.', ['^Service form creates']],
+    ['Edit', 'Open a service and save without a new image.', 'It is updated and keeps its image.', ['^Service edit ']],
+    ['Server error', 'Save while the server fails.', 'The server message is shown.', ['^Service form shows the server error']],
+    ['Button URL', 'Enter a button URL on a new service; open and save an existing one.', 'The URL is saved and kept.', ['^Service button URL ']],
+  ]],
+  ['Monthly Special', 'MTH', [
+    ...listCases('Monthly Special', 'monthly special', 'Monthly Special', { search: false }),
+    ['Row preview', 'Click a row.', 'The image area expands.', ['^list specifics Monthly Special expands']],
+    required('Monthly special', 'month, image'),
+    ['Image required', 'Choose a month only and save.', 'Only the image is reported missing.', ['^Monthly special form asks only for the image']],
+    ['Add', 'Choose a month and image, save.', 'The special is created.', ['^Monthly special form creates']],
+    ['Edit', 'Open a special and save without a new image.', 'It is updated and keeps its image.', ['^Monthly special edit ']],
+  ]],
+  ['Gallery', 'GAL', [
+    ...listCases('Gallery', 'image', 'Gallery', { search: false }),
+    ['Search by date', 'Type a full dd-mm-yyyy date.', 'Images are filtered by date; partial dates list all.', ['^gallery date search']],
+    required('Gallery', 'image'),
+    ['Upload several', 'Choose two images and save.', 'Both are uploaded.', ['^Gallery form uploads several']],
+    ['Invalid file', 'Choose a non-image or a file over 5 MB.', 'The file is rejected.', ['^Gallery form rejects']],
+    ['Replace image', 'Edit an image, pick a new file, save.', 'The image is replaced.', ['^Gallery edit replaces']],
+    ['Replace without file', 'Edit and save without picking a file.', 'A message asks for a new image.', ['^Gallery edit asks for a new image']],
+    ['Remove before upload', 'Choose two images, remove one, save.', 'Only the remaining image is uploaded.', ['^Gallery selection removes']],
+    ['Cancel', 'Click Cancel.', 'The list opens; nothing is uploaded.', ['^Gallery selection cancels']],
+  ]],
+  ['SEO Management', 'SEO', [
+    ...listCases('SEO pages', 'SEO page', 'SEO Management'),
+    ['Pagination', 'With more than 10 pages, go to the last page.', 'The last records are shown.', ['^SEO pages specifics paginates']],
+    ['Load failure', 'Open while the server fails or is offline.', 'A load error is shown.', ['^SEO pages specifics shows a load error']],
+    required('SEO', 'slug, meta title, meta description, H1'),
+    ['Add', 'Fill the fields and save.', 'The page is created.', ['^SEO form creates a page']],
+    ['Invalid JSON', 'Type bad JSON in Sections, FAQs or JSON-LD.', 'An error names the field; nothing is saved.', ['^SEO form rejects invalid JSON']],
+    ['Edit', 'Open a page and save.', 'It is updated.', ['^SEO form loads and updates']],
+  ]],
+  ['Booking Policy', 'BKP', [
+    ...listCases('Booking Policy', 'booking policy', 'Booking Policy'),
+    ['Activate policy', 'Switch on an inactive policy and confirm.', 'It becomes active and the others inactive.', ['^list specifics Booking Policy activates']],
+    ['Delete dialog text', 'Click delete on a policy.', 'The dialog names the policy.', ['^list specifics Booking Policy names']],
+    required('Booking policy', 'title, description'),
+    ['Add', 'Enter title and description, save.', 'The policy is created.', ['^Booking policy form creates']],
+    ['Edit', 'Open a policy and save.', 'It is updated.', ['^Booking policy form loads and updates']],
+    ['Server error', 'Save while the server rejects the request.', 'The server message is shown.', ['^Booking policy form shows the server message']],
+  ]],
+  ['Users', 'USR', [
+    ...listCases('Users', 'user', 'Users', { paging: true }),
+    ['Load failure', 'Open Users while the server fails.', 'An error message is shown.', ['^list specifics Users toasts']],
+    required('User', 'username, name, email, password, postal code'),
+    ['Add', 'Fill all fields and save.', 'The user is created.', ['^User form creates a user']],
+    ['Password mismatch', 'Enter different passwords.', 'An error is shown; nothing is saved.', ['^User form rejects mismatched']],
+    ['Show password', 'Click the eye icon.', 'The password becomes readable.', ['^User form toggles password']],
+    ['Server missing fields', 'Server reports missing fields.', 'The fields are named in the error.', ['^User form lists the fields']],
+    ['Edit', 'Open an existing user.', 'Username and email are locked; password fields are hidden.', ['^User form locks']],
+    ['Profile image, role and status', 'Upload a picture, change role and status, save.', 'The picture, role and status are saved.', ['^User profile and settings uploads a profile image']],
+    ['Show confirm password', 'Click the eye icon on Confirm Password twice.', 'It is shown, then hidden; Password is unaffected.', ['^User profile and settings shows and hides']],
+    ['Cancel', 'Click Cancel.', 'The list opens; nothing is saved.', ['^User profile and settings cancels']],
+  ]],
+  ['Shipping', 'SHP', [
+    ['View rate', 'Open Shipping.', 'The current flat rate is shown.', ['^Shipping shows the current rate']],
+    ['Save rate', 'Save 0, 12.99 and 10000.', 'The rate is saved.', ['^Shipping saves ']],
+    ['Invalid rate', 'Save empty, -1 or 10001.', 'A validation error is shown; nothing is saved.', ['^Shipping rejects']],
+    ['Failures', 'Load or save while the server fails.', 'The server message is shown.', ['^Shipping shows a (save|load) error']],
+  ]],
+  ['Shared components and logic', 'COM', [
+    ['API client', 'Automated check of requests, tokens and errors.', 'Token is attached; errors are reported.', ['^api client ']],
+    ['API services', 'Automated check of every create, read, update and delete call.', 'Correct request sent; failures handled.', ['^(create|update|delete|get)\\w+( \\(search\\))? ', '^services that throw']],
+    ['Reusable components', 'Automated check of buttons, dialogs, pagination, search and badges.', 'Each behaves as designed.', ['^(Button|ConfirmDialog|Pagination|SearchAndFilter|display components|ProtectedRoute) ']],
+    ['Form and order logic', 'Automated check of form handling and order calculations.', 'Results are correct.', ['^(useForm|useOrder) (?!counts a new order)']],
+    ['Validation and formatting', 'Automated check of validators, status rules and formatting.', 'Results are correct.', ['^(mediaUrl|field errors|validateField|validateOrder|validateStatusTransition|formatting) (?!validates a separate shipping|.*on hold and failed)']],
+    ['Count new orders', 'Automated check: create an order in the order logic.', 'It is counted as pending.', ['^useOrder counts a new order']],
+    ['Shipping address validation', 'Automated check: validate an order with an empty shipping address.', 'The missing fields are reported.', ['^validateOrder validates a separate shipping address$']],
+    ['On-hold and failed statuses', 'Automated check: move an order to or from On Hold or Failed.', 'The change is allowed.', ['^validateStatusTransition .*on hold and failed']],
+  ]],
+];
+
+export const defects = [
+];
