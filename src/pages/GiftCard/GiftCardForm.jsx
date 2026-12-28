@@ -324,7 +324,8 @@ const GiftCardForm = () => {
   useEffect(() => {
     const qtyNum = parseInt(form.qty, 10);
     const prevQty = prevQtyRef.current;
-    prevQtyRef.current = qtyNum;
+    // An emptied box keeps the last number, so a retyped quantity is still compared with it
+    if (!Number.isNaN(qtyNum)) prevQtyRef.current = qtyNum;
 
     setForm((prev) => {
       if (qtyNum <= 0 && prev.stock_status !== "outofstock") {
