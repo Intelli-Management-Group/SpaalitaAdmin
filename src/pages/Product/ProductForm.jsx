@@ -164,6 +164,8 @@ const ProductForm = () => {
             short_description: resp.data.short_description || '',
             availableOptions: Array.isArray(resp.data.availableOptions) ? resp.data.availableOptions.join('\n') : '',
             slug: resp.data.slug || '',
+            // A saved slug is the item's link: never rebuild it from the name
+            slugManuallyEdited: Boolean(resp.data.slug),
             regular_price: resp.data.regular_price || '',
             sale_price: resp.data.sale_price || '',
             tax_status: resp.data.tax_status || 'none',
@@ -414,7 +416,11 @@ const ProductForm = () => {
                     name="slug"
                     className="form-input"
                     value={form.slug}
-                    onChange={handleChange}
+                    onChange={e => {
+                      handleChange(e);
+                      // An emptied box goes back to following the name
+                      setForm(f => ({ ...f, slugManuallyEdited: e.target.value !== '' }));
+                    }}
                     placeholder="product-slug"
                   />
                 </div>
